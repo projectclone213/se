@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import HeroSection from '../components/HeroSection';
 import DestinationCard from '../components/DestinationCard';
@@ -6,11 +6,40 @@ import TourCard from '../components/TourCard';
 import TestimonialCard from '../components/TestimonialCard';
 import BlogCard from '../components/BlogCard';
 import { Button } from '../components/ui/button';
-import { destinations, tours, testimonials, blogPosts } from '../data/mockData';
+import { destinationAPI, tourAPI, testimonialAPI, blogAPI } from '../utils/api';
 import { ArrowRight, Award, Shield, Headphones, DollarSign } from 'lucide-react';
 
 const Home = () => {
   const navigate = useNavigate();
+  const [destinations, setDestinations] = useState([]);
+  const [tours, setTours] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
+  const [blogPosts, setBlogPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [destRes, tourRes, testRes, blogRes] = await Promise.all([
+          destinationAPI.getAll({ limit: 6 }),
+          tourAPI.getAll({ limit: 3 }),
+          testimonialAPI.getAll({ limit: 3 }),
+          blogAPI.getAll({ limit: 3 })
+        ]);
+
+        setDestinations(destRes.data);
+        setTours(tourRes.data);
+        setTestimonials(testRes.data);
+        setBlogPosts(blogRes.data);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const features = [
     {
