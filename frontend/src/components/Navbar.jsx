@@ -3,15 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, User, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import AuthModal from './AuthModal';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const navigate = useNavigate();
-  
-  // Get user from localStorage (will be replaced with actual auth later)
-  const user = JSON.parse(localStorage.getItem('user') || 'null');
+  const { user, logout } = useAuth();
 
   const navLinks = [
     { name: 'Home', path: '/' },
