@@ -153,9 +153,10 @@ const AuthModal = ({ isOpen, onClose, mode, onSwitchMode }) => {
 
           <Button
             type="submit"
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+            disabled={loading}
+            className="w-full bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-50"
           >
-            {mode === 'login' ? 'Login' : 'Sign Up'}
+            {loading ? 'Please wait...' : (mode === 'login' ? 'Login' : 'Sign Up')}
           </Button>
         </form>
 
