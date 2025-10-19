@@ -4,6 +4,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { useToast } from '../hooks/use-toast';
+import { useAuth } from '../context/AuthContext';
 
 const AuthModal = ({ isOpen, onClose, mode, onSwitchMode }) => {
   const [formData, setFormData] = useState({
@@ -12,12 +13,15 @@ const AuthModal = ({ isOpen, onClose, mode, onSwitchMode }) => {
     password: '',
     confirmPassword: ''
   });
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { login, register } = useAuth();
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     if (mode === 'signup' && formData.password !== formData.confirmPassword) {
       toast({
@@ -25,38 +29,41 @@ const AuthModal = ({ isOpen, onClose, mode, onSwitchMode }) => {
         description: 'Passwords do not match',
         variant: 'destructive'
       });
+      setLoading(false);
       return;
     }
 
-    // Mock authentication (will be connected to backend later)
-    if (mode === 'login') {
-      // Mock login
-      const user = {
-        id: Date.now(),
-        email: formData.email,
-        name: formData.email.split('@')[0]
-      };
-      localStorage.setItem('user', JSON.stringify(user));
-      toast({
-        title: 'Success!',
-        description: 'You have been logged in successfully.'
-      });
-    } else {
-      // Mock signup
-      const user = {
-        id: Date.now(),
-        email: formData.email,
-        name: formData.name
-      };
-      localStorage.setItem('user', JSON.stringify(user));
-      toast({
-        title: 'Success!',
-        description: 'Your account has been created successfully.'
-      });
-    }
+    try {
+      let result;
+      if (mode === 'login') {
+        result = await login(formData.email, formData.password);
+      } else {
+        result = await register(formData.name, formData.email, formData.password);
+      }
 
-    onClose();
-    window.location.reload();
+      if (result.success) {
+        toast({
+          title: 'Success!',
+          description: mode === 'login' ? 'You have been logged in successfully.' : 'Your account has been created successfully.'
+        });
+        onClose();
+        window.location.reload();
+      } else {
+        toast({
+          title: 'Error',
+          description: result.error,
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Something went wrong. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleChange = (e) => {
